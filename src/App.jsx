@@ -2,36 +2,61 @@ import { useState } from "react";
 import "./App.css";
 
 function App() {
-  const [weather, setweather] = useState();
-  const [city, setcity] = useState("");
-  const fetchweather = async () => {
-    const response = await fetch(
-      `http://api.weatherapi.com/v1/forecast.json?key=a55e230ef20d44a28fb110521261205&q=${city}&days=5&aqi=no&alerts=no`,
-    );
+  const [weather, setWeather] = useState(null);
+  const [city, setCity] = useState("");
 
-    const data = await response.json();
-    setweather(data);
+  const fetchWeather = async () => {
+    try {
+      const response = await fetch(
+        `http://api.weatherapi.com/v1/forecast.json?key=a55e230ef20d44a28fb110521261205&q=${city}&days=5&aqi=no&alerts=no`,
+      );
+
+      const data = await response.json();
+      setWeather(data);
+    } catch (error) {
+      console.log("Error fetching weather:", error);
+    }
   };
 
   return (
-    <>
+    <div className="container">
+      <h1>Weather App</h1>
+
       <input
         type="text"
+        placeholder="Enter City Name"
         value={city}
-        placeholder="Enter a city name"
-        onChange={(e) => setcity(e.target.value)}
-      ></input>
-      <h1>{weather?.location.name}</h1>
-      <h2>Temprature: {weather?.current.temp_c} C </h2>
-      <h2>
-        Condition: <img src={weather?.current.condition.icon} />
-        {weather?.current.condition.text}
-      </h2>
-      <button type="button" onClick={fetchweather}>
-        {" "}
-        Show Weather
-      </button>
-    </>
+        onChange={(e) => setCity(e.target.value)}
+      />
+
+      <button onClick={fetchWeather}>Search</button>
+
+      {weather && (
+        <div className="weather-card">
+          <h2>
+            {weather.location.name}, {weather.location.country}
+          </h2>
+
+          <img src={weather.current.condition.icon} alt="Weather Icon" />
+
+          <p>
+            <strong>Description:</strong> {weather.current.condition.text}
+          </p>
+
+          <p>
+            <strong>Temperature:</strong> {weather.current.temp_c}°C
+          </p>
+
+          <p>
+            <strong>Humidity:</strong> {weather.current.humidity}%
+          </p>
+
+          <p>
+            <strong>Wind Speed:</strong> {weather.current.wind_kph} km/h
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
 
